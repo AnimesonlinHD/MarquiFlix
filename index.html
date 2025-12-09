@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnimeFlix - O YouTube dos Animes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #ff3e6e;
+            --secondary-color: #1a1a2e;
+            --background-color: #0f0f1a;
+            --surface-color: #1a1a2e;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+            --border-color: #2a2a3e;
+            --hover-color: #2a2a3e;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-primary);
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+            background-color: var(--surface-color);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logo-icon {
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(45deg, #ff3e6e, #6a5af9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .search-container {
+            display: flex;
+            flex: 0 1 600px;
+            margin: 0 40px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px 0 0 20px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .search-button {
+            background-color: var(--hover-color);
+            border: 1px solid var(--border-color);
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            padding: 0 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-actions i {
+            font-size: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff3e6e, #6a5af9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Layout principal */
+        .main-container {
+            display: flex;
+            margin-top: 60px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background-color: var(--surface-color);
+            position: fixed;
+            top: 60px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            padding: 20px 0;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-section {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background-color: var(--hover-color);
+        }
+
+        .sidebar-item.active {
+            background-color: rgba(255, 62, 110, 0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .sidebar-item i {
+            font-size: 20px;
+            margin-right: 24px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-item span {
+            font-size: 14px;
+        }
+
+        /* Conteúdo principal */
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+            width: calc(100% - 240px);
+        }
+
+        .category-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .category-btn:hover {
+            background-color: var(--hover-color);
+        }
+
+        .category-btn.active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Grade de vídeos */
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background-color: var(--surface-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .thumbnail-container {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .video-card:hover .thumbnail {
+            transform: scale(1.05);
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .video-info {
+            padding: 12px;
+        }
+
+        .video-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-channel {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .channel-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #6a5af9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-right: 10px;
+        }
+
+        .channel-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .video-stats {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Responsividade */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-item span {
+                display: none;
+            }
+            
+            .sidebar-item i {
+                margin-right: 0;
+            }
+            
+            .content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-container {
+                flex: 0 1 300px;
+                margin: 0 20px;
+            }
+            
+            .videos-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .search-container {
+                display: none;
+            }
+            
+            .videos-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-filter {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 10px;
+            }
+        }
+
+        /* Estilos para animes */
+        .anime-badge {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .featured-banner {
+            background: linear-gradient(90deg, #1a1a2e, #16213e);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .featured-info h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff3e6e, #6a5af9);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .featured-info p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            max-width: 600px;
+        }
+
+        .watch-now-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .watch-now-btn:hover {
+            background-color: #ff2a5c;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header>
+        <div class="logo-container">
+            <i class="fas fa-dragon logo-icon"></i>
+            <span class="logo-text">AnimeFlix</span>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Pesquisar animes...">
+            <button class="search-button">
+                <i class="fas fa-search"></i>
+            </button>
+        </div>
+        
+        <div class="user-actions">
+            <i class="fas fa-video-plus"></i>
+            <i class="fas fa-bell"></i>
+            <div class="user-avatar">A</div>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <!-- Barra lateral -->
+        <nav class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Início</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-fire"></i>
+                    <span>Em Alta</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-compass"></i>
+                    <span>Explorar</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-item">
+                    <i class="fas fa-bookmark"></i>
+                    <span>Biblioteca</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-history"></i>
+                    <span>Histórico</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-clock"></i>
+                    <span>Assistir mais tarde</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-heart"></i>
+                    <span>Favoritos</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="sidebar-item">
+                    <i class="fas fa-tv"></i>
+                    <span>Shounen</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-magic"></i>
+                    <span>Fantasia</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-robot"></i>
+                    <span>Mecha</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-ghost"></i>
+                    <span>Sobrenatural</span>
+                </div>
+                <div class="sidebar-item">
+                    <i class="fas fa-laugh-beam"></i>
+                    <span>Comédia</span>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Conteúdo principal -->
+        <main class="content">
+            <!-- Banner em destaque -->
+            <div class="featured-banner">
+                <div class="featured-info">
+                    <h2>Attack on Titan: Episódio Final - Disponível Agora!</h2>
+                    <p>A batalha final pelo destino da humanidade chega ao seu clímax. Eren Yeager enfrenta seus amigos em um confronto que decidirá o futuro do mundo.</p>
+                    <button class="watch-now-btn">
+                        <i class="fas fa-play"></i> Assistir Agora
+                    </button>
+                </div>
+                <div class="featured-image">
+                    <i class="fas fa-play-circle" style="font-size: 100px; color: var(--primary-color);"></i>
+                </div>
+            </div>
+            
+            <!-- Filtros por categoria -->
+            <div class="category-filter">
+                <button class="category-btn active">Todos</button>
+                <button class="category-btn">Shounen</button>
+                <button class="category-btn">Isekai</button>
+                <button class="category-btn">Fantasia</button>
+                <button class="category-btn">Romance</button>
+                <button class="category-btn">Aventura</button>
+                <button class="category-btn">Comédia</button>
+                <button class="category-btn">Drama</button>
+                <button class="category-btn">Sci-Fi</button>
+            </div>
+            
+            <!-- Grade de vídeos -->
+            <div class="videos-grid">
+                <!-- Vídeo 1 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #ff3e6e, #6a5af9);"></div>
+                        <span class="video-duration">24:15</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">Demon Slayer: Arco do Distrito do Entretenimento - Episódio 10</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">UF</div>
+                            <span class="channel-name">Ufotable Studios</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>1.2M visualizações</span>
+                            <span>Há 2 dias</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Ação</span>
+                            <span class="anime-badge">Fantasia</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 2 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #6a5af9, #3ea6ff);"></div>
+                        <span class="video-duration">22:40</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">Jujutsu Kaisen - Episódio 23: A Batalha de Shibuya</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">MP</div>
+                            <span class="channel-name">MAPPA</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>2.1M visualizações</span>
+                            <span>Há 1 semana</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Sobrenatural</span>
+                            <span class="anime-badge">Ação</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 3 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #3ea6ff, #6a5af9);"></div>
+                        <span class="video-duration">19:55</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">SPY x FAMILY - Missão 25: A Operação Strix Continua</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">WIT</div>
+                            <span class="channel-name">WIT & CloverWorks</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>1.8M visualizações</span>
+                            <span>Há 3 dias</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Comédia</span>
+                            <span class="anime-badge">Ação</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 4 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #ff3e6e, #3ea6ff);"></div>
+                        <span class="video-duration">21:30</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">My Hero Academia - Temporada 6 Ep. 18: A Queda de um Herói</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">BN</div>
+                            <span class="channel-name">Bones Inc.</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>1.5M visualizações</span>
+                            <span>Há 5 dias</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Super-herói</span>
+                            <span class="anime-badge">Ação</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 5 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #6a5af9, #ff3e6e);"></div>
+                        <span class="video-duration">23:10</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">Chainsaw Man - Episódio 12: O Sonho de Denji</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">MP</div>
+                            <span class="channel-name">MAPPA</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>3.2M visualizações</span>
+                            <span>Há 2 semanas</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Ação</span>
+                            <span class="anime-badge">Sobrenatural</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 6 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #3ea6ff, #ff3e6e);"></div>
+                        <span class="video-duration">20:45</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">One Piece - Episódio 1050: A Verdade Sobre o Século Perdido</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">TF</div>
+                            <span class="channel-name">Toei Animation</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>1.9M visualizações</span>
+                            <span>Há 1 dia</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Aventura</span>
+                            <span class="anime-badge">Fantasia</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 7 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #ff3e6e, #6a5af9);"></div>
+                        <span class="video-duration">24:20</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">Vinland Saga - Temporada 2 Ep. 8: A Escravidão e a Liberdade</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">MP</div>
+                            <span class="channel-name">MAPPA</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>850K visualizações</span>
+                            <span>Há 4 dias</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Histórico</span>
+                            <span class="anime-badge">Drama</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Vídeo 8 -->
+                <div class="video-card">
+                    <div class="thumbnail-container">
+                        <div class="thumbnail" style="background: linear-gradient(45deg, #6a5af9, #3ea6ff);"></div>
+                        <span class="video-duration">22:15</span>
+                    </div>
+                    <div class="video-info">
+                        <h3 class="video-title">Mob Psycho 100 III - Episódio 10: O Despertar de Mob</h3>
+                        <div class="video-channel">
+                            <div class="channel-avatar">BN</div>
+                            <span class="channel-name">Bones Inc.</span>
+                        </div>
+                        <div class="video-stats">
+                            <span>1.4M visualizações</span>
+                            <span>Há 6 dias</span>
+                        </div>
+                        <div>
+                            <span class="anime-badge">Sobrenatural</span>
+                            <span class="anime-badge">Comédia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Adicionar interatividade aos botões
+        document.querySelectorAll('.category-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Adicionar interatividade aos itens da sidebar
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-item').forEach(sideItem => {
+                    sideItem.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Simular pesquisa
+        const searchInput = document.querySelector('.search-input');
+        const searchButton = document.querySelector('.search-button');
+        
+        searchButton.addEventListener('click', function() {
+            if (searchInput.value.trim() !== '') {
+                alert(`Buscando por: ${searchInput.value}`);
+                searchInput.value = '';
+            }
+        });
+
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (searchInput.value.trim() !== '') {
+                    alert(`Buscando por: ${searchInput.value}`);
+                    searchInput.value = '';
+                }
+            }
+        });
+
+        // Simular clique nos cards de vídeo
+        document.querySelectorAll('.video-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const title = this.querySelector('.video-title').textContent;
+                alert(`Reproduzindo: ${title}`);
+            });
+        });
+
+        // Botão "Assistir Agora"
+        document.querySelector('.watch-now-btn').addEventListener('click', function() {
+            alert('Iniciando Attack on Titan: Episódio Final...');
+        });
+    </script>
+</body>
+</html>
